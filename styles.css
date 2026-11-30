@@ -121,12 +121,33 @@
   color: var(--tn-accent-text);
   background: color-mix(in srgb, var(--tn-accent) 13%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tn-accent) 30%, transparent);
-  pointer-events: none;
+  pointer-events: auto;            /* 可悬停 / 点击，触发总数胶囊 */
+  cursor: pointer;
   transition: width .35s cubic-bezier(.34, 1.56, .64, 1);   /* 与刻度相同的轻微回弹 */
 }
 .ticknav-pill-text {
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+/* 悬停 / 点击数值后，从数值胶囊下方滑出的“总数”副本；绝对定位，不会挤动刻度 */
+.ticknav-pill-total {
+  position: absolute;
+  left: 6px;
+  margin: 0;
+  z-index: -1;
+  opacity: 0;
+  transform: translateY(-30px) scale(.88);   /* 起点藏在数值胶囊下面 */
+  pointer-events: none;
+  cursor: default;
+  transition:
+    opacity .22s ease,
+    transform .4s cubic-bezier(.34, 1.56, .64, 1),
+    width .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+.ticknav-pill-total.show {
+  opacity: 1;
+  transform: none;
 }
 
 /* 切换到新笔记时：刻度从右侧依次滑入 */
@@ -148,5 +169,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ticknav-tick, .ticknav-label, .ticknav-pill { transition: none !important; }
+  .ticknav-pill-total { transform: none; }
   .ticknav.enter .ticknav-tick, .ticknav.enter .ticknav-pill { animation: none; }
 }

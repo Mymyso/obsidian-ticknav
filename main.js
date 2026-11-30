@@ -6,6 +6,7 @@ const SIGMA = 2.2;    // 渐变范围：越大，受影响的相邻刻度越多
 const REF = 0.3;      // 参考线位置：视口高度的 30% 处（点击跳转也会把标题放到这里）
 const PILL_H = 22;    // 数值胶囊高度(px)；数字只有 1 位时是正圆
 const PILL_PAD = 16;  // 数值胶囊左右留白合计(px)；位数增加时胶囊按此拉长
+const TOTAL_SHOW_MS = 5000; // 悬停/点击数值后，总数胶囊停留多久自动消失(毫秒)
 
 // 距离 d 对应的“影响力”，当前项为 1，向两侧平滑衰减到 0
 const falloff = (d) => Math.exp(-Math.pow(d / SIGMA, 2));
@@ -178,6 +179,24 @@ module.exports = class TickNav extends Plugin {
     const canHover = typeof window.matchMedia === 'function'
       && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
+    // 悬停 / 点击数值：复制出一个向下滑出的胶囊，显示标题总数，5 秒后自动消失
+    const totalPill = wrap.createDiv({ cls: 'ticknav-pill ticknav-pill-total' });
+    totalPill.setAttribute('title', '标题总数');
+    const totalText = totalPill.createSpan({ cls: 'ticknav-pill-text' });
+    let totalTimer = null;
+    const showTotal = () => {
+      const text = String(ctl.heads.length);
+      totalText.setText(text);
+      const w = totalText.offsetWidth || text.length * 7;
+      totalPill.style.width = Math.max(PILL_H, Math.ceil(w) + PILL_PAD) + 'px';
+      totalPill.style.top = (pill.offsetTop + pill.offsetHeight + 8) + 'px';
+      totalPill.addClass('show');
+      clearTimeout(totalTimer);               // 再次触发则重新计时，不会叠出第二个
+      totalTimer = setTimeout(() => totalPill.removeClass('show'), TOTAL_SHOW_MS);
+    };
+    pill.addEventListener('click', showTotal);
+    if (canHover) pill.addEventListener('mouseenter', showTotal);
+
     let active = -1;
     let pinned = null;       // 点击刻度后锁定的索引，直到用户手动滚动/点击内容
     let isNavigating = false;
@@ -271,6 +290,7 @@ module.exports = class TickNav extends Plugin {
     setTimeout(() => { if (this.ctl === ctl) update(); }, 250);
 
     this.cleanup = () => {
+      clearTimeout(totalTimer);
       el.removeEventListener('scroll', onScroll, true);
       el.removeEventListener('touchstart', onManualInteraction, true);
       el.removeEventListener('mousedown', onManualInteraction, true);
