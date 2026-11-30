@@ -4,8 +4,8 @@ const MIN_W = 8;      // 最远处刻度长度(px)
 const MAX_W = 36;     // 当前位置刻度长度(px)
 const SIGMA = 2.2;    // 渐变范围：越大，受影响的相邻刻度越多
 const REF = 0.3;      // 参考线位置：视口高度的 30% 处（点击跳转也会把标题放到这里）
-const PILL_H = 20;    // 数值胶囊高度(px)；数字只有 1 位时是正圆
-const PILL_PAD = 14;  // 数值胶囊左右留白合计(px，含边框)；位数增加时胶囊按此拉长
+const PILL_H = 22;    // 数值胶囊高度(px)；数字只有 1 位时是正圆
+const PILL_PAD = 16;  // 数值胶囊左右留白合计(px)；位数增加时胶囊按此拉长
 
 // 距离 d 对应的“影响力”，当前项为 1，向两侧平滑衰减到 0
 const falloff = (d) => Math.exp(-Math.pow(d / SIGMA, 2));
