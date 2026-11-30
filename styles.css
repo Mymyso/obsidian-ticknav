@@ -100,3 +100,41 @@
   .ticknav-tick, .ticknav-label { transition: none !important; }
   .ticknav.enter .ticknav-tick { animation: none; }
 }
+
+/* 刻度下方的数值显示：1 位数是正圆，位数增加时向右拉长成胶囊 */
+.ticknav-pill {
+  flex: none;
+  align-self: flex-start;
+  box-sizing: border-box;
+  height: 20px;
+  width: 20px;
+  margin: 4px 0 0 6px;             /* 左边与刻度对齐 */
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  pointer-events: none;
+  transition: width .35s cubic-bezier(.34, 1.56, .64, 1);   /* 与刻度相同的轻微回弹 */
+}
+.ticknav-pill-text {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.ticknav.enter .ticknav-pill {
+  animation: ticknav-pill-in .5s ease both;
+  animation-delay: .15s;
+}
+@keyframes ticknav-pill-in {
+  from { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticknav-pill { transition: none !important; }
+  .ticknav.enter .ticknav-pill { animation: none; }
+}
