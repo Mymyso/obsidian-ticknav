@@ -133,10 +133,10 @@
   white-space: nowrap;
 }
 
-/* 上方数值做成手机电池：左侧按进度填充，右侧有一个小电池头，填充区带充电流光 */
+/* 上方数值：形状不变，胶囊内部按阅读进度填充，并带充电流光动画 */
 .ticknav-battery {
   position: relative;
-  overflow: visible;               /* 让右侧电池头露在胶囊外面 */
+  overflow: hidden;
   box-shadow: none;                /* 描边改由 ::before 画，避免被填充盖住 */
 }
 .ticknav-battery::before {         /* 描边 */
@@ -147,21 +147,6 @@
   border-radius: inherit;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tn-pill) 30%, transparent);
   pointer-events: none;
-}
-.ticknav-battery::after {          /* 电池头 */
-  content: "";
-  position: absolute;
-  right: -4px;
-  top: 50%;
-  width: 3px;
-  height: 8px;
-  transform: translateY(-50%);
-  border-radius: 0 2px 2px 0;
-  background: color-mix(in srgb, var(--tn-pill) 38%, transparent);
-  transition: background-color .4s ease;
-}
-.ticknav-battery.is-full::after {
-  background: color-mix(in srgb, var(--tn-pill) 75%, transparent);
 }
 .ticknav-pill-clip {               /* 只裁剪填充区，让填充跟着胶囊的圆角走 */
   position: absolute;
@@ -237,6 +222,6 @@
   .ticknav-tick, .ticknav-label, .ticknav-pill { transition: none !important; }
   .ticknav-pill-total { transform: none; }
   .ticknav.enter .ticknav-tick, .ticknav.enter .ticknav-pill { animation: none; }
-  .ticknav-pill-fill, .ticknav-battery::after { transition: none !important; }
+  .ticknav-pill-fill { transition: none !important; }
   .ticknav-pill-fill::after { animation: none; }
 }
