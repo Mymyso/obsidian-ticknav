@@ -247,7 +247,7 @@ module.exports = class TickNav extends Plugin {
     const list = wrap.createDiv({ cls: 'ticknav-list' });
     const label = wrap.createDiv({ cls: 'ticknav-label' });
     // 刻度下方的数值显示：圆形，数字位数变多时被拉长成胶囊
-    // 形状不变；胶囊内部按进度填充，带充电流光动画
+    // 形状不变；胶囊内部按进度填充
     const pill = wrap.createDiv({ cls: 'ticknav-pill ticknav-battery' });
     pill.setAttribute('title', '阅读进度');
     const pillClip = pill.createDiv({ cls: 'ticknav-pill-clip' });
