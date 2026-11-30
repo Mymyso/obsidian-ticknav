@@ -247,8 +247,11 @@ module.exports = class TickNav extends Plugin {
     const list = wrap.createDiv({ cls: 'ticknav-list' });
     const label = wrap.createDiv({ cls: 'ticknav-label' });
     // 刻度下方的数值显示：圆形，数字位数变多时被拉长成胶囊
-    const pill = wrap.createDiv({ cls: 'ticknav-pill' });
+    // 做成手机电池的样子：按进度填充，带充电流光动画
+    const pill = wrap.createDiv({ cls: 'ticknav-pill ticknav-battery' });
     pill.setAttribute('title', '阅读进度');
+    const pillClip = pill.createDiv({ cls: 'ticknav-pill-clip' });
+    const pillFill = pillClip.createDiv({ cls: 'ticknav-pill-fill' });
     const pillText = pill.createSpan({ cls: 'ticknav-pill-text' });
     let pillValue = null;
     const canHover = typeof window.matchMedia === 'function'
@@ -321,7 +324,10 @@ module.exports = class TickNav extends Plugin {
     };
 
     const updatePill = () => {
-      const text = String(Math.round(this.getProgress(view)));
+      const prog = this.getProgress(view);
+      pillFill.style.width = prog.toFixed(1) + '%';   // 电池填充
+      pill.toggleClass('is-full', prog >= 99.5);
+      const text = String(Math.round(prog));
       if (text === pillValue) return;
       pillValue = text;
       pillText.setText(text);
