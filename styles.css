@@ -1,7 +1,8 @@
 /* 配色：陶土色(clay)作唯一强调色，其余全部跟随 Obsidian 主题，克制、温和 */
 .ticknav {
-  --tn-accent: #d97757;
-  --tn-accent-text: #e58b6b;
+  --tn-tick: #d97757;              /* 当前位置刻度颜色（可在插件设置里改） */
+  --tn-pill: #d97757;              /* 数值胶囊的底色 / 描边色（可在插件设置里改） */
+  --tn-pill-text: #e58b6b;         /* 数值文字颜色（可在插件设置里改） */
   position: absolute;
   right: 6px;
   top: 50%;
@@ -14,9 +15,11 @@
   pointer-events: none;            /* 空白区域不挡住正文的点击和选择 */
 }
 .theme-light .ticknav {
-  --tn-accent: #c6613f;
-  --tn-accent-text: #b4532f;
+  --tn-tick: #c6613f;
+  --tn-pill: #c6613f;
+  --tn-pill-text: #b4532f;
 }
+.ticknav.no-pill .ticknav-pill { display: none; }   /* 设置里关闭“显示数值”时 */
 
 .ticknav-list {
   min-height: 0;
@@ -56,7 +59,7 @@
   padding: 7.5px 0;
   border-radius: 3px;
   opacity: 1;
-  background-color: var(--tn-accent);
+  background-color: var(--tn-tick);
 }
 
 /* 只让真实鼠标悬停触发，避免手机轻触留下 :hover 状态 */
@@ -67,7 +70,7 @@
     width: calc(var(--w) + 6px);
   }
   .ticknav-tick.active:hover {
-    background-color: var(--tn-accent);
+    background-color: var(--tn-tick);
   }
 }
 
@@ -118,9 +121,9 @@
   line-height: 1;
   letter-spacing: .02em;
   font-variant-numeric: lining-nums tabular-nums;
-  color: var(--tn-accent-text);
-  background: color-mix(in srgb, var(--tn-accent) 13%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tn-accent) 30%, transparent);
+  color: var(--tn-pill-text);
+  background: color-mix(in srgb, var(--tn-pill) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tn-pill) 30%, transparent);
   pointer-events: auto;            /* 可悬停 / 点击，触发总数胶囊 */
   cursor: pointer;
   transition: width .35s cubic-bezier(.34, 1.56, .64, 1);   /* 与刻度相同的轻微回弹 */

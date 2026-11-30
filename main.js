@@ -1,4 +1,4 @@
-const { Plugin, MarkdownView } = require('obsidian');
+const { Plugin, MarkdownView, PluginSettingTab, Setting, debounce } = require('obsidian');
 
 const MIN_W = 8;      // 最远处刻度长度(px)
 const MAX_W = 36;     // 当前位置刻度长度(px)
@@ -8,11 +8,63 @@ const PILL_H = 22;    // 数值胶囊高度(px)；数字只有 1 位时是正圆
 const PILL_PAD = 16;  // 数值胶囊左右留白合计(px)；位数增加时胶囊按此拉长
 const TOTAL_SHOW_MS = 5000; // 悬停/点击数值后，总数胶囊停留多久自动消失(毫秒)
 
+// 插件设置默认值：颜色留空 = 使用主题默认的陶土色（深浅色主题各一套）
+const DEFAULT_SETTINGS = { enabled: true, showPill: true, tickColor: '', pillColor: '' };
+const defaultColor = () => document.body.classList.contains('theme-light') ? '#c6613f' : '#d97757';
+
 // 距离 d 对应的“影响力”，当前项为 1，向两侧平滑衰减到 0
 const falloff = (d) => Math.exp(-Math.pow(d / SIGMA, 2));
 
+class TickNavSettingTab extends PluginSettingTab {
+  constructor(app, plugin) {
+    super(app, plugin);
+    this.plugin = plugin;
+  }
+
+  display() {
+    const { containerEl } = this;
+    const s = this.plugin.settings;
+    containerEl.empty();
+    const change = (patch) => {
+      Object.assign(s, patch);
+      this.plugin.saveSoon();
+      this.plugin.applySettings();
+    };
+
+    new Setting(containerEl)
+      .setName('启用刻度导航')
+      .setDesc('关闭后，右侧的刻度和数值都会隐藏。')
+      .addToggle(t => t.setValue(s.enabled).onChange(v => change({ enabled: v })));
+
+    new Setting(containerEl)
+      .setName('显示数值')
+      .setDesc('刻度下方的阅读进度圆形胶囊；悬停或点击它，会滑出标题总数。')
+      .addToggle(t => t.setValue(s.showPill).onChange(v => change({ showPill: v })));
+
+    new Setting(containerEl)
+      .setName('当前位置刻度颜色')
+      .setDesc('高亮刻度（你当前所在标题）的颜色。')
+      .addColorPicker(c => c.setValue(s.tickColor || defaultColor())
+        .onChange(v => change({ tickColor: v })))
+      .addExtraButton(b => b.setIcon('rotate-ccw').setTooltip('恢复默认')
+        .onClick(() => { change({ tickColor: '' }); this.display(); }));
+
+    new Setting(containerEl)
+      .setName('数值颜色')
+      .setDesc('数值胶囊的颜色（数字、淡底和描边一起变）。')
+      .addColorPicker(c => c.setValue(s.pillColor || defaultColor())
+        .onChange(v => change({ pillColor: v })))
+      .addExtraButton(b => b.setIcon('rotate-ccw').setTooltip('恢复默认')
+        .onClick(() => { change({ pillColor: '' }); this.display(); }));
+  }
+}
+
 module.exports = class TickNav extends Plugin {
   async onload() {
+    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+    this.saveSoon = debounce(() => this.saveData(this.settings), 400, true);
+    this.addSettingTab(new TickNavSettingTab(this.app, this));
+
     this.cleanup = null;
     this.ctl = null;
     this.lastPath = null;
@@ -34,6 +86,27 @@ module.exports = class TickNav extends Plugin {
   onunload() {
     clearTimeout(this.timer);
     this.clear();
+  }
+
+  // 把设置里的颜色 / 显示开关应用到刻度条上
+  applyStyle(wrap) {
+    const s = this.settings;
+    const set = (k, v) => (v ? wrap.style.setProperty(k, v) : wrap.style.removeProperty(k));
+    set('--tn-tick', s.tickColor);
+    set('--tn-pill', s.pillColor);
+    set('--tn-pill-text', s.pillColor);
+    wrap.toggleClass('no-pill', !s.showPill);
+  }
+
+  // 设置改变后立即生效，不需要重启
+  applySettings() {
+    if (!this.settings.enabled) { this.clear(); return; }
+    if (this.ctl && this.ctl.wrap.isConnected) {
+      this.applyStyle(this.ctl.wrap);
+    } else {
+      this.lastPath = null;      // 重新开启时再播放一次滑入动画
+      this.refresh();
+    }
   }
 
   clear() {
@@ -138,6 +211,7 @@ module.exports = class TickNav extends Plugin {
   }
 
   refresh() {
+    if (!this.settings.enabled) { this.clear(); return; }
     const view = this.app.workspace.getActiveViewOfType(MarkdownView);
     // 焦点在侧边栏等非笔记面板时，保留现有刻度，不要清掉
     if (!view || !view.file) return;
@@ -169,6 +243,7 @@ module.exports = class TickNav extends Plugin {
     wrap.style.setProperty('--max', MAX_W + 'px');
     if (isNewFile) wrap.addClass('enter');
     ctl.wrap = wrap;
+    this.applyStyle(wrap);
     const list = wrap.createDiv({ cls: 'ticknav-list' });
     const label = wrap.createDiv({ cls: 'ticknav-label' });
     // 刻度下方的数值显示：圆形，数字位数变多时被拉长成胶囊

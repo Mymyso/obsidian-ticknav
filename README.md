@@ -11,6 +11,8 @@ A minimal, right-side tick-mark navigator for the headings of your Obsidian note
 - Hover (desktop) or tap (mobile) a tick to preview the heading title, click to scroll to it.
 - Works in both editing view and reading view, on desktop and mobile.
 - A minimal pill below the ticks shows reading progress (0–100); it is a circle for one digit and stretches as the number gets longer.
+- Hover or click the pill to slide out a copy showing the total number of headings; it disappears after 5 seconds.
+- Settings: enable/disable, show/hide the pill, highlight tick colour, pill colour.
 - Respects `prefers-reduced-motion`.
 - Follows your theme colours (uses Obsidian CSS variables).
 
